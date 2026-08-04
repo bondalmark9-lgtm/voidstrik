@@ -7,7 +7,7 @@
 
       /* ================= STATIC DATA ================= */
 
-      const ASSET_BASE = 'src/assets/images/';
+      const ASSET_BASE = '/images/';
 
       vm.players = [
         { name: 'SAKURA', desc: 'Balanced striker, twin blossom cannon.', primary: '#ff2e93', secondary: '#ffd1e8', speedStat: 65, fireStat: 60, dmgStat: 55, speed: 6.2, fireRate: 230, dmg: 1, img: ASSET_BASE + 'players/sakura.png' },

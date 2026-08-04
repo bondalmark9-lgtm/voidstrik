@@ -6,7 +6,7 @@
 <title>Bondal.VOID STRIKER — Anime Bullet Squad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="src/assets/images/players/nova.png">
+<link rel="icon" href="/images/players/nova.png">
 <link rel="stylesheet" href="src/css/style.css">
 </head>
 <body ng-controller="MainCtrl as vm">
@@ -21,7 +21,7 @@
       <div class="hud-chip"><span class="hud-label">SCORE</span><span class="hud-value">{{vm.score}}</span></div>
     </div>
     <div class="hud-lives">
-      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="src/assets/images/ui/heart.png" alt="life">
+      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="/images/ui/heart.png" alt="life">
     </div>
     <button class="pause-btn" ng-click="vm.pauseGame()">II</button>
     <div class="boss-bar-wrap" ng-if="vm.bossActive">
