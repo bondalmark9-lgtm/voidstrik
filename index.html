@@ -6,7 +6,7 @@
 <title>Bondal.VOID STRIKER — Anime Bullet Squad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="/images/players/nova.png">
+<link rel="icon" href="src/assets/images/players/nova.png">
 <link rel="stylesheet" href="src/css/style.css">
 </head>
 <body ng-controller="MainCtrl as vm">
@@ -21,7 +21,7 @@
       <div class="hud-chip"><span class="hud-label">SCORE</span><span class="hud-value">{{vm.score}}</span></div>
     </div>
     <div class="hud-lives">
-      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="/images/ui/heart.png" alt="life">
+      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="src/assets/images/ui/heart.png" alt="life">
     </div>
     <button class="pause-btn" ng-click="vm.pauseGame()">II</button>
     <div class="boss-bar-wrap" ng-if="vm.bossActive">
@@ -48,11 +48,83 @@
 
   <!-- ============ TEMPLATES ============ -->
 
+  <script type="text/ng-template" id="tpl-signIn">
+    <div class="auth-scene">
+      <div class="auth-orb orb-a"></div>
+      <div class="auth-orb orb-b"></div>
+      <div class="panel auth-panel">
+        <div class="auth-badge">PILOT ACCESS</div>
+        <div class="auth-hero">
+          <img class="hero-art" ng-src="{{vm.players[vm.selectedPlayer].img}}" alt="">
+          <div class="auth-ring"></div>
+        </div>
+        <h1 class="logo">VOID <span>STRIKER</span></h1>
+        <p class="tagline">Sign in to load your pilot database.</p>
+        <form class="auth-form" ng-submit="vm.submitAuth()">
+          <div class="field-group">
+            <label class="field-label" for="signin-email">EMAIL</label>
+            <input id="signin-email" class="text-field" type="email" ng-model="vm.auth.email" autocomplete="email" placeholder="pilot@void.com" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="signin-password">PASSWORD</label>
+            <input id="signin-password" class="text-field" type="password" ng-model="vm.auth.password" autocomplete="current-password" placeholder="••••••••" required>
+          </div>
+          <div class="auth-error" ng-if="vm.authError">{{vm.authError}}</div>
+          <button class="btn btn-primary auth-submit" type="submit" ng-disabled="vm.authBusy">{{vm.authBusy ? 'WORKING...' : 'SIGN IN'}}</button>
+        </form>
+        <div class="auth-footer">
+          <span class="auth-footer-text">New to the squad?</span>
+          <button class="btn auth-switch" ng-click="vm.showAuth('signUp')">CREATE ACCOUNT</button>
+        </div>
+      </div>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-signUp">
+    <div class="auth-scene">
+      <div class="auth-orb orb-a"></div>
+      <div class="auth-orb orb-b"></div>
+      <div class="panel auth-panel">
+        <div class="auth-badge">NEW PILOT</div>
+        <div class="auth-hero">
+          <img class="hero-art" ng-src="{{vm.players[vm.selectedPlayer].img}}" alt="">
+          <div class="auth-ring"></div>
+        </div>
+        <h1 class="logo">VOID <span>STRIKER</span></h1>
+        <p class="tagline">Create a pilot profile and save progress.</p>
+        <form class="auth-form" ng-submit="vm.submitAuth()">
+          <div class="field-group">
+            <label class="field-label" for="signup-name">PILOT NAME</label>
+            <input id="signup-name" class="text-field" type="text" ng-model="vm.auth.username" autocomplete="username" minlength="3" placeholder="Nova Rider" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="signup-email">EMAIL</label>
+            <input id="signup-email" class="text-field" type="email" ng-model="vm.auth.email" autocomplete="email" placeholder="pilot@void.com" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="signup-password">PASSWORD</label>
+            <input id="signup-password" class="text-field" type="password" ng-model="vm.auth.password" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+          </div>
+          <div class="auth-error" ng-if="vm.authError">{{vm.authError}}</div>
+          <button class="btn btn-primary auth-submit" type="submit" ng-disabled="vm.authBusy">{{vm.authBusy ? 'WORKING...' : 'SIGN UP'}}</button>
+        </form>
+        <div class="auth-footer">
+          <span class="auth-footer-text">Already flying with us?</span>
+          <button class="btn auth-switch" ng-click="vm.showAuth('signIn')">BACK TO SIGN IN</button>
+        </div>
+      </div>
+    </div>
+  </script>
+
   <script type="text/ng-template" id="tpl-menu">
     <div class="panel menu-panel">
       <img class="hero-art" ng-src="{{vm.players[vm.selectedPlayer].img}}" alt="">
       <h1 class="logo">VOID <span>STRIKER</span></h1>
       <p class="tagline">50 sorties. one sky. zero mercy.</p>
+      <div class="account-strip">
+        <span>{{vm.currentUser.username}}</span>
+        <button type="button" ng-click="vm.signOut()">SIGN OUT</button>
+      </div>
       <nav class="menu-list">
         <button class="btn btn-primary" ng-click="vm.goTo('levels')">▶ PLAY</button>
         <button class="btn btn-icon" ng-click="vm.goTo('player')"><img ng-src="{{vm.players[vm.selectedPlayer].img}}" class="btn-thumb"> PILOT — {{vm.players[vm.selectedPlayer].name}}</button>
@@ -120,7 +192,7 @@
       <div class="settings-list">
         <div class="setting-row">
           <label>SFX VOLUME</label>
-          <input type="range" min="0" max="1" step="0.05" ng-model="vm.settings.sfxVol">
+          <input type="range" min="0" max="1" step="0.05" ng-model="vm.settings.sfxVol" ng-change="vm.saveSettings()">
           <span>{{(vm.settings.sfxVol*100) | number:0}}%</span>
         </div>
         <div class="setting-row">
@@ -131,21 +203,21 @@
         <div class="setting-row">
           <label>DIFFICULTY</label>
           <div class="segmented">
-            <button ng-repeat="d in ['easy','normal','hard']" ng-class="{active: vm.settings.difficulty===d}" ng-click="vm.settings.difficulty=d">{{d}}</button>
+            <button ng-repeat="d in ['easy','normal','hard']" ng-class="{active: vm.settings.difficulty===d}" ng-click="vm.settings.difficulty=d; vm.saveSettings()">{{d}}</button>
           </div>
         </div>
         <div class="setting-row">
           <label>CONTROLS</label>
           <div class="segmented">
-            <button ng-class="{active: vm.settings.scheme==='arrows'}" ng-click="vm.settings.scheme='arrows'">ARROWS</button>
-            <button ng-class="{active: vm.settings.scheme==='wasd'}" ng-click="vm.settings.scheme='wasd'">WASD</button>
+            <button ng-class="{active: vm.settings.scheme==='arrows'}" ng-click="vm.settings.scheme='arrows'; vm.saveSettings()">ARROWS</button>
+            <button ng-class="{active: vm.settings.scheme==='wasd'}" ng-click="vm.settings.scheme='wasd'; vm.saveSettings()">WASD</button>
           </div>
         </div>
         <div class="setting-row">
           <label>SCREEN SHAKE</label>
           <div class="segmented">
-            <button ng-class="{active: vm.settings.screenShake}" ng-click="vm.settings.screenShake=true">ON</button>
-            <button ng-class="{active: !vm.settings.screenShake}" ng-click="vm.settings.screenShake=false">OFF</button>
+            <button ng-class="{active: vm.settings.screenShake}" ng-click="vm.settings.screenShake=true; vm.saveSettings()">ON</button>
+            <button ng-class="{active: !vm.settings.screenShake}" ng-click="vm.settings.screenShake=false; vm.saveSettings()">OFF</button>
           </div>
         </div>
       </div>
@@ -202,6 +274,7 @@
   </script>
 
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script type="module" src="/src/js/db.js"></script>
   <script type="module" src="/src/js/app.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 
       /* ================= STATIC DATA ================= */
 
-      const ASSET_BASE = '/images/';
+      const ASSET_BASE = 'src/assets/images/';
 
       vm.players = [
         { name: 'SAKURA', desc: 'Balanced striker, twin blossom cannon.', primary: '#ff2e93', secondary: '#ffd1e8', speedStat: 65, fireStat: 60, dmgStat: 55, speed: 6.2, fireRate: 230, dmg: 1, img: ASSET_BASE + 'players/sakura.png' },
@@ -43,7 +43,30 @@
 
       vm.livesSlots = [0, 1, 2];
 
-      vm.screen = 'menu';
+      const GameDb = window.GameDb;
+      vm.currentUser = null;
+      vm.screen = 'signIn';
+      vm.authMode = 'signIn';
+      GameDb.getCurrentUser().then(function (user) {
+        $scope.$applyAsync(function () {
+          vm.currentUser = user;
+          if (user) {
+            applyUserProgress(user);
+            vm.screen = 'menu';
+          }
+        });
+      }).catch(function () {
+        $scope.$applyAsync(function () {
+          vm.screen = 'signIn';
+        });
+      });
+      vm.auth = {
+        username: '',
+        email: '',
+        password: ''
+      };
+      vm.authError = '';
+      vm.authBusy = false;
       vm.selectedPlayer = 0;
       vm.selectedMap = 0;
       vm.unlockedLevel = 1;
@@ -57,17 +80,51 @@
       vm.levelCfg = {};
       vm.isTouch = ('ontouchstart' in window);
 
-      vm.settings = {
+      const defaultSettings = {
         sfxVol: 0.7,
         musicVol: 0.4,
         difficulty: 'normal',
         scheme: 'arrows',
         screenShake: true
       };
+      vm.settings = angular.copy(defaultSettings);
+
+      applyUserProgress(vm.currentUser);
 
       vm.goTo = function (screen) { vm.screen = screen; };
-      vm.selectPlayer = function (i) { vm.selectedPlayer = i; };
-      vm.selectMap = function (i) { vm.selectedMap = i; };
+      vm.showAuth = function (mode) {
+        vm.authMode = mode;
+        vm.screen = mode;
+        vm.authError = '';
+      };
+      vm.submitAuth = function () {
+        vm.authError = '';
+        vm.authBusy = true;
+        const action = vm.authMode === 'signUp' ? GameDb.signUp(vm.auth) : GameDb.signIn(vm.auth);
+        action.then(function (user) {
+          $scope.$applyAsync(function () {
+            vm.currentUser = user;
+            vm.auth.password = '';
+            vm.authBusy = false;
+            applyUserProgress(user);
+            vm.screen = 'menu';
+          });
+        }).catch(function (error) {
+          $scope.$applyAsync(function () {
+            vm.authBusy = false;
+            vm.authError = error.message || 'Unable to continue.';
+          });
+        });
+      };
+      vm.signOut = function () {
+        GameDb.signOut();
+        vm.currentUser = null;
+        vm.screen = 'signIn';
+        vm.authMode = 'signIn';
+        vm.auth.password = '';
+      };
+      vm.selectPlayer = function (i) { vm.selectedPlayer = i; saveProfile(); };
+      vm.selectMap = function (i) { vm.selectedMap = i; saveProfile(); };
 
       vm.startLevel = function (n) {
         if (n > vm.unlockedLevel) return;
@@ -91,8 +148,29 @@
       vm.pauseGame = function () { if (vm.screen === 'game') vm.screen = 'pause'; };
       vm.resumeGame = function () { vm.screen = 'game'; };
       vm.quitToMenu = function () { vm.screen = 'menu'; };
-      vm.applyMusicVolume = function () { setMusicGain(vm.settings.musicVol); };
+      vm.applyMusicVolume = function () { setMusicGain(vm.settings.musicVol); saveProfile(); };
+      vm.saveSettings = saveProfile;
       vm.setKey = function (k, v) { keys[k] = v; };
+
+      function applyUserProgress(user) {
+        if (!user || !user.progress) return;
+        const progress = user.progress;
+        vm.unlockedLevel = Math.max(1, Math.min(50, progress.unlockedLevel || 1));
+        vm.selectedPlayer = Math.max(0, Math.min(vm.players.length - 1, progress.selectedPlayer || 0));
+        vm.selectedMap = Math.max(0, Math.min(vm.maps.length - 1, progress.selectedMap || 0));
+        vm.settings = angular.extend(angular.copy(defaultSettings), progress.settings || {});
+      }
+
+      function saveProfile() {
+        if (!vm.currentUser) return;
+        const user = GameDb.saveProgress(vm.currentUser.id, {
+          unlockedLevel: vm.unlockedLevel,
+          selectedPlayer: vm.selectedPlayer,
+          selectedMap: vm.selectedMap,
+          settings: angular.copy(vm.settings)
+        });
+        if (user) vm.currentUser = user;
+      }
 
       function difficultyMult() {
         return { easy: 0.72, normal: 1, hard: 1.4 }[vm.settings.difficulty] || 1;
@@ -324,6 +402,7 @@
       function onLevelClear() {
         if (vm.level >= vm.unlockedLevel && vm.level < 50) vm.unlockedLevel = vm.level + 1;
         if (vm.level === 50) vm.unlockedLevel = 50;
+        saveProfile();
         $timeout(function () {
           vm.screen = (vm.level >= 50) ? 'victory' : 'levelComplete';
         }, 200);
