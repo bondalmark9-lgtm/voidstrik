@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="animeShooter">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bondal.VOID STRIKER — Anime Bullet Squad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/images/players/nova.png">
+<link rel="stylesheet" href="src/css/style.css">
+</head>
+<body ng-controller="MainCtrl as vm">
+
+  <!-- Background + game render surface -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Floating HUD, only visible during actual play -->
+  <div class="hud" ng-show="vm.screen==='game'">
+    <div class="hud-left">
+      <div class="hud-chip"><span class="hud-label">LV</span><span class="hud-value">{{vm.level}}</span></div>
+      <div class="hud-chip"><span class="hud-label">SCORE</span><span class="hud-value">{{vm.score}}</span></div>
+    </div>
+    <div class="hud-lives">
+      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="/images/ui/heart.png" alt="life">
+    </div>
+    <button class="pause-btn" ng-click="vm.pauseGame()">II</button>
+    <div class="boss-bar-wrap" ng-if="vm.bossActive">
+      <div class="boss-label">BOSS</div>
+      <div class="boss-bar-bg"><div class="boss-bar-fill" ng-style="{width: vm.bossHpPct + '%'}"></div></div>
+    </div>
+    <div class="wave-note" ng-if="!vm.bossActive">ENEMIES {{vm.spawned}}/{{vm.levelCfg.enemyCount}} · REMAINING {{vm.enemiesAlive}}</div>
+  </div>
+
+  <!-- Touch controls (mobile) -->
+  <div class="touch-controls" ng-show="vm.screen==='game' && vm.isTouch">
+    <div class="touch-move">
+      <button class="touch-btn" ng-mousedown="vm.setKey('left',true)" ng-mouseup="vm.setKey('left',false)"
+              ontouchstart="event.preventDefault();this.dispatchEvent(new Event('mousedown'))" ontouchend="this.dispatchEvent(new Event('mouseup'))">◀</button>
+      <button class="touch-btn" ng-mousedown="vm.setKey('right',true)" ng-mouseup="vm.setKey('right',false)"
+              ontouchstart="event.preventDefault();this.dispatchEvent(new Event('mousedown'))" ontouchend="this.dispatchEvent(new Event('mouseup'))">▶</button>
+    </div>
+    <button class="touch-btn fire" ng-mousedown="vm.setKey('fire',true)" ng-mouseup="vm.setKey('fire',false)"
+            ontouchstart="event.preventDefault();this.dispatchEvent(new Event('mousedown'))" ontouchend="this.dispatchEvent(new Event('mouseup'))">FIRE</button>
+  </div>
+
+  <!-- All menu / overlay screens -->
+  <div class="ui-layer" ng-include="'tpl-' + vm.screen"></div>
+
+  <!-- ============ TEMPLATES ============ -->
+
+  <script type="text/ng-template" id="tpl-menu">
+    <div class="panel menu-panel">
+      <img class="hero-art" ng-src="{{vm.players[vm.selectedPlayer].img}}" alt="">
+      <h1 class="logo">VOID <span>STRIKER</span></h1>
+      <p class="tagline">50 sorties. one sky. zero mercy.</p>
+      <nav class="menu-list">
+        <button class="btn btn-primary" ng-click="vm.goTo('levels')">▶ PLAY</button>
+        <button class="btn btn-icon" ng-click="vm.goTo('player')"><img ng-src="{{vm.players[vm.selectedPlayer].img}}" class="btn-thumb"> PILOT — {{vm.players[vm.selectedPlayer].name}}</button>
+        <button class="btn btn-icon" ng-click="vm.goTo('map')"><img ng-src="{{vm.maps[vm.selectedMap].img}}" class="btn-thumb map-thumb"> SECTOR — {{vm.maps[vm.selectedMap].name}}</button>
+        <button class="btn" ng-click="vm.goTo('settings')">SETTINGS</button>
+      </nav>
+      <div class="menu-footer">Best clear: LV {{vm.unlockedLevel > 1 ? vm.unlockedLevel - 1 : 0}} / 50</div>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-player">
+    <div class="panel">
+      <h2 class="panel-title">SELECT PILOT</h2>
+      <div class="card-grid">
+        <div class="pilot-card" ng-repeat="p in vm.players" ng-class="{active: $index === vm.selectedPlayer}" ng-click="vm.selectPlayer($index)">
+          <div class="art-frame"><img class="card-art" ng-src="{{p.img}}" alt="{{p.name}}"></div>
+          <div class="card-name">{{p.name}}</div>
+          <div class="card-desc">{{p.desc}}</div>
+          <div class="stat-row"><span>SPD</span><div class="stat-bar"><div class="stat-fill" ng-style="{width: p.speedStat+'%'}"></div></div></div>
+          <div class="stat-row"><span>ROF</span><div class="stat-bar"><div class="stat-fill" ng-style="{width: p.fireStat+'%'}"></div></div></div>
+          <div class="stat-row"><span>DMG</span><div class="stat-bar"><div class="stat-fill" ng-style="{width: p.dmgStat+'%'}"></div></div></div>
+        </div>
+      </div>
+      <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-map">
+    <div class="panel">
+      <h2 class="panel-title">SELECT SECTOR</h2>
+      <div class="card-grid">
+        <div class="map-card" ng-repeat="m in vm.maps" ng-class="{active: $index === vm.selectedMap}" ng-click="vm.selectMap($index)">
+          <div class="art-frame"><img class="card-art" ng-src="{{m.img}}" alt="{{m.name}}"></div>
+          <div class="card-name">{{m.name}}</div>
+          <div class="card-desc">{{m.desc}}</div>
+        </div>
+      </div>
+      <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-levels">
+    <div class="panel wide">
+      <h2 class="panel-title">SORTIE SELECT</h2>
+      <div class="tier" ng-repeat="tier in vm.tiers">
+        <div class="tier-label" ng-style="{color: tier.color}">{{tier.name}} · LV {{tier.from}}–{{tier.to}}</div>
+        <div class="level-grid">
+          <button class="level-btn" ng-repeat="n in tier.nums"
+                  ng-class="{locked: n > vm.unlockedLevel, boss: n % 10 === 0, active: n === vm.unlockedLevel}"
+                  ng-style="{'--tier-color': tier.color}"
+                  ng-disabled="n > vm.unlockedLevel"
+                  ng-click="vm.startLevel(n)">
+            <span ng-if="n % 10 !== 0">{{n}}</span>
+            <span ng-if="n % 10 === 0">☠{{n}}</span>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-settings">
+    <div class="panel">
+      <h2 class="panel-title">SETTINGS</h2>
+      <div class="settings-list">
+        <div class="setting-row">
+          <label>SFX VOLUME</label>
+          <input type="range" min="0" max="1" step="0.05" ng-model="vm.settings.sfxVol">
+          <span>{{(vm.settings.sfxVol*100) | number:0}}%</span>
+        </div>
+        <div class="setting-row">
+          <label>MUSIC VOLUME</label>
+          <input type="range" min="0" max="1" step="0.05" ng-model="vm.settings.musicVol" ng-change="vm.applyMusicVolume()">
+          <span>{{(vm.settings.musicVol*100) | number:0}}%</span>
+        </div>
+        <div class="setting-row">
+          <label>DIFFICULTY</label>
+          <div class="segmented">
+            <button ng-repeat="d in ['easy','normal','hard']" ng-class="{active: vm.settings.difficulty===d}" ng-click="vm.settings.difficulty=d">{{d}}</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>CONTROLS</label>
+          <div class="segmented">
+            <button ng-class="{active: vm.settings.scheme==='arrows'}" ng-click="vm.settings.scheme='arrows'">ARROWS</button>
+            <button ng-class="{active: vm.settings.scheme==='wasd'}" ng-click="vm.settings.scheme='wasd'">WASD</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>SCREEN SHAKE</label>
+          <div class="segmented">
+            <button ng-class="{active: vm.settings.screenShake}" ng-click="vm.settings.screenShake=true">ON</button>
+            <button ng-class="{active: !vm.settings.screenShake}" ng-click="vm.settings.screenShake=false">OFF</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-pause">
+    <div class="panel narrow">
+      <h2 class="panel-title">PAUSED</h2>
+      <nav class="menu-list">
+        <button class="btn btn-primary" ng-click="vm.resumeGame()">▶ RESUME</button>
+        <button class="btn" ng-click="vm.restartLevel()">↻ RESTART SORTIE</button>
+        <button class="btn" ng-click="vm.goTo('settings')">SETTINGS</button>
+        <button class="btn btn-danger" ng-click="vm.quitToMenu()">■ QUIT TO MENU</button>
+      </nav>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-levelComplete">
+    <div class="panel narrow flash-in">
+      <h2 class="panel-title win">SORTIE CLEAR</h2>
+      <div class="result-line">LEVEL {{vm.level}} <span ng-if="vm.level % 10 === 0" class="boss-tag">BOSS DOWN</span></div>
+      <div class="result-line dim">Score {{vm.score}}</div>
+      <nav class="menu-list">
+        <button class="btn btn-primary" ng-if="vm.level < 50" ng-click="vm.nextLevel()">▶ NEXT SORTIE — LV {{vm.level+1}}</button>
+        <button class="btn" ng-click="vm.goTo('levels')">SORTIE SELECT</button>
+        <button class="btn" ng-click="vm.quitToMenu()">MAIN MENU</button>
+      </nav>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-gameOver">
+    <div class="panel narrow flash-in">
+      <h2 class="panel-title lose">SHOT DOWN</h2>
+      <div class="result-line dim">Reached LEVEL {{vm.level}} · Score {{vm.score}}</div>
+      <nav class="menu-list">
+        <button class="btn btn-primary" ng-click="vm.restartLevel()">↻ RETRY SORTIE</button>
+        <button class="btn" ng-click="vm.goTo('levels')">SORTIE SELECT</button>
+        <button class="btn" ng-click="vm.quitToMenu()">MAIN MENU</button>
+      </nav>
+    </div>
+  </script>
+
+  <script type="text/ng-template" id="tpl-victory">
+    <div class="panel narrow flash-in">
+      <h2 class="panel-title win">CAMPAIGN CLEAR</h2>
+      <p class="tagline">50 sorties down. the void sky is quiet again.</p>
+      <div class="result-line dim">Final Score {{vm.score}}</div>
+      <nav class="menu-list">
+        <button class="btn btn-primary" ng-click="vm.quitToMenu()">MAIN MENU</button>
+      </nav>
+    </div>
+  </script>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script type="module" src="/src/js/app.js"></script>
+</body>
+</html>
