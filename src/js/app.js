@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   'use strict';
 
   angular.module('animeShooter', [])
@@ -7,20 +7,24 @@
 
       /* ================= STATIC DATA ================= */
 
-      const ASSET_BASE = '/images/';
+      const ASSET_BASE = 'src/assets/images/';
 
       vm.players = [
-        { name: 'SAKURA', desc: 'Balanced striker, twin blossom cannon.', primary: '#ff2e93', secondary: '#ffd1e8', speedStat: 65, fireStat: 60, dmgStat: 55, speed: 6.2, fireRate: 230, dmg: 1, img: ASSET_BASE + 'players/sakura.png' },
-        { name: 'KAITO', desc: 'Rapid interceptor, thin but relentless.', primary: '#00e5ff', secondary: '#c6faff', speedStat: 90, fireStat: 85, dmgStat: 30, speed: 8.0, fireRate: 140, dmg: 1, img: ASSET_BASE + 'players/kaito.png' },
-        { name: 'RAIDEN', desc: 'Heavy gunship, slow and devastating.', primary: '#8b5cf6', secondary: '#e4d6ff', speedStat: 40, fireStat: 35, dmgStat: 90, speed: 4.6, fireRate: 340, dmg: 3, img: ASSET_BASE + 'players/raiden.png' },
-        { name: 'NOVA', desc: 'Glass cannon, blistering fire rate.', primary: '#ffd23f', secondary: '#fff3c4', speedStat: 70, fireStat: 95, dmgStat: 45, speed: 6.6, fireRate: 110, dmg: 1, img: ASSET_BASE + 'players/nova.png' }
+        { name: 'SAKURA', desc: 'Balanced striker, twin blossom cannon.', primary: '#ff2e93', secondary: '#ffd1e8', speedStat: 65, fireStat: 60, dmgStat: 55, speed: 6.2, fireRate: 230, dmg: 1, cost: 0, shield: 0, img: ASSET_BASE + 'players/sakura.png' },
+        { name: 'KAITO', desc: 'Rapid interceptor, thin but relentless.', primary: '#00e5ff', secondary: '#c6faff', speedStat: 90, fireStat: 85, dmgStat: 30, speed: 8.0, fireRate: 140, dmg: 1, cost: 250, shield: 0, img: ASSET_BASE + 'players/kaito.png' },
+        { name: 'RAIDEN', desc: 'Heavy gunship, slow and devastating.', primary: '#8b5cf6', secondary: '#e4d6ff', speedStat: 40, fireStat: 35, dmgStat: 90, speed: 4.6, fireRate: 340, dmg: 3, cost: 500, shield: 1, img: ASSET_BASE + 'players/raiden.png' },
+        { name: 'NOVA', desc: 'Glass cannon, blistering fire rate.', primary: '#ffd23f', secondary: '#fff3c4', speedStat: 70, fireStat: 95, dmgStat: 45, speed: 6.6, fireRate: 110, dmg: 1, cost: 1500, shield: 0, img: ASSET_BASE + 'players/nova.png' },
+        { name: 'ROCKET', desc: 'Titanium defender, built to absorb the void.', primary: '#00ff9d', secondary: '#d0ffe8', speedStat: 60, fireStat: 55, dmgStat: 85, speed: 6.4, fireRate: 300, dmg: 3, cost: 3000, shield: 1, img: ASSET_BASE + 'players/rocket_red.png' },
+        { name: 'AURORA', desc: 'Prism ace, fast shots with shield tech.', primary: '#38bdf8', secondary: '#f0f9ff', speedStat: 82, fireStat: 78, dmgStat: 58, speed: 7.4, fireRate: 165, dmg: 2, cost: 5000, shield: 2, img: ASSET_BASE + 'players/1.png' },
+        { name: 'VORTEX', desc: 'Gravity bruiser, slow but brutally stable.', primary: '#a855f7', secondary: '#f5d0fe', speedStat: 98, fireStat: 90, dmgStat: 100, speed: 7.1, fireRate: 100, dmg: 5, cost: 8000, shield: 3, img: ASSET_BASE + 'players/2.png' }
       ];
 
       vm.maps = [
-        { name: 'SAKURA SKY', desc: 'Petals drift over a pink dusk.', sky: ['#3a1030', '#ff2e93'], particle: 'petals', accent: '#ff2e93', img: ASSET_BASE + 'maps/sakura_sky.jpg' },
-        { name: 'NEON CITY', desc: 'Skyline streaks beneath violet clouds.', sky: ['#0a0e2e', '#5b21b6'], particle: 'streaks', accent: '#00e5ff', img: ASSET_BASE + 'maps/neon_city.jpg' },
+        { name: 'SAKURA SKY', desc: 'Petals drift over a pink dusk.', sky: ['#3a1030', '#ff2e93'], particle: 'petals', accent: '#ff2e93', img: ASSET_BASE + 'maps/neon_city.jpg' },
+        { name: 'NEON CITY', desc: 'Skyline streaks beneath violet clouds.', sky: ['#0a0e2e', '#5b21b6'], particle: 'streaks', accent: '#00ff9d', img: ASSET_BASE + 'maps/sakura_sky.jpg' },
         { name: 'STAR VOID', desc: 'Silent deep space, endless stars.', sky: ['#02030c', '#141a3d'], particle: 'stars', accent: '#8b5cf6', img: ASSET_BASE + 'maps/star_void.jpg' },
-        { name: 'CRIMSON CALDERA', desc: 'Embers rise over a molten horizon.', sky: ['#2b0705', '#7a1f0d'], particle: 'embers', accent: '#ff4655', img: ASSET_BASE + 'maps/crimson_caldera.jpg' }
+        { name: 'CRIMSON CALDERA', desc: 'Embers rise over a molten horizon.', sky: ['#2b0705', '#7a1f0d'], particle: 'embers', accent: '#ff4655', img: ASSET_BASE + 'maps/crimson_caldera.jpg' },
+        { name: 'NEBULA CORE', desc: 'A burning stellar forge in the void.', sky: ['#050712', '#2bc7ff'], particle: 'embers', accent: '#00ff9d', img: ASSET_BASE + 'maps/nebula_core.svg' }
       ];
 
       const ENEMY_IMG = ASSET_BASE + 'enemies/drone.png';
@@ -28,57 +32,43 @@
       const BULLET_PLAYER_IMG = ASSET_BASE + 'ui/bullet_player.png';
       const BULLET_ENEMY_IMG = ASSET_BASE + 'ui/bullet_enemy.png';
 
-      vm.tierMeta = [
-        { name: 'ROOKIE WING', from: 1, to: 10, color: '#00e5ff' },
-        { name: 'STORM WING', from: 11, to: 20, color: '#8b5cf6' },
-        { name: 'BLOSSOM WING', from: 21, to: 30, color: '#ff2e93' },
-        { name: 'INFERNO WING', from: 31, to: 40, color: '#ffd23f' },
-        { name: 'VOID WING', from: 41, to: 50, color: '#ff4655' }
-      ];
-      vm.tiers = vm.tierMeta.map(function (t) {
-        const nums = [];
-        for (let i = t.from; i <= t.to; i++) nums.push(i);
-        return angular.extend({}, t, { nums: nums });
-      });
-
       vm.livesSlots = [0, 1, 2];
-
-      const GameDb = window.GameDb;
-      vm.currentUser = null;
-      vm.screen = 'signIn';
-      vm.authMode = 'signIn';
+      vm.screen = 'menu';
       GameDb.getCurrentUser().then(function (user) {
         $scope.$applyAsync(function () {
           vm.currentUser = user;
-          if (user) {
-            applyUserProgress(user);
-            vm.screen = 'menu';
-          }
+          applyUserProgress(user);
+          vm.screen = 'menu';
         });
       }).catch(function () {
         $scope.$applyAsync(function () {
-          vm.screen = 'signIn';
+          vm.screen = 'menu';
         });
       });
-      vm.auth = {
-        username: '',
-        email: '',
-        password: ''
-      };
-      vm.authError = '';
-      vm.authBusy = false;
       vm.selectedPlayer = 0;
       vm.selectedMap = 0;
-      vm.unlockedLevel = 1;
-      vm.level = 1;
+      vm.wave = 1;
       vm.score = 0;
+      vm.bestScore = 0;
       vm.lives = 3;
+      vm.money = 320;
+      vm.purchasedPlayers = [true, false, false, false, false, false, false, false];
       vm.bossActive = false;
       vm.bossHpPct = 100;
       vm.spawned = 0;
       vm.enemiesAlive = 0;
       vm.levelCfg = {};
-      vm.isTouch = ('ontouchstart' in window);
+      vm.waveBanner = '';
+      vm.showWaveBanner = false;
+      vm.newBest = false;
+      vm.leaderboard = [];
+      vm.leaderboardBusy = false;
+      vm.leaderboardError = '';
+      vm.pilotName = '';
+      vm.nameError = '';
+      vm.nameSaved = false;
+
+      vm.topScore = function () { return Math.max(vm.bestScore, vm.score); };
 
       const defaultSettings = {
         sfxVol: 0.7,
@@ -92,107 +82,177 @@
       applyUserProgress(vm.currentUser);
 
       vm.goTo = function (screen) { vm.screen = screen; };
-      vm.showAuth = function (mode) {
-        vm.authMode = mode;
-        vm.screen = mode;
-        vm.authError = '';
+      vm.selectPlayer = function (i) {
+        if (!vm.purchasedPlayers[i]) return;
+        vm.selectedPlayer = i;
+        saveProfile();
       };
-      vm.submitAuth = function () {
-        vm.authError = '';
-        vm.authBusy = true;
-        const action = vm.authMode === 'signUp' ? GameDb.signUp(vm.auth) : GameDb.signIn(vm.auth);
-        action.then(function (user) {
-          $scope.$applyAsync(function () {
-            vm.currentUser = user;
-            vm.auth.password = '';
-            vm.authBusy = false;
-            applyUserProgress(user);
-            vm.screen = 'menu';
-          });
-        }).catch(function (error) {
-          $scope.$applyAsync(function () {
-            vm.authBusy = false;
-            vm.authError = error.message || 'Unable to continue.';
-          });
-        });
-      };
-      vm.signOut = function () {
-        GameDb.signOut();
-        vm.currentUser = null;
-        vm.screen = 'signIn';
-        vm.authMode = 'signIn';
-        vm.auth.password = '';
-      };
-      vm.selectPlayer = function (i) { vm.selectedPlayer = i; saveProfile(); };
       vm.selectMap = function (i) { vm.selectedMap = i; saveProfile(); };
+      vm.canAfford = function (i) { return vm.money >= vm.players[i].cost; };
+      vm.buyPlayer = function (i) {
+        if (vm.purchasedPlayers[i]) { vm.selectPlayer(i); return; }
+        const cost = vm.players[i].cost || 0;
+        if (vm.money < cost) return;
+        vm.money -= cost;
+        vm.purchasedPlayers[i] = true;
+        vm.selectedPlayer = i;
+        saveProfile();
+      };
 
-      vm.startLevel = function (n) {
-        if (n > vm.unlockedLevel) return;
-        vm.level = n;
+      vm.startRun = function () {
+        vm.wave = 1;
         vm.score = 0;
         vm.lives = 3;
-        beginLevel();
+        vm.newBest = false;
+        beginWave();
         vm.screen = 'game';
       };
-      vm.nextLevel = function () {
-        vm.level = Math.min(vm.level + 1, 50);
-        beginLevel();
-        vm.screen = 'game';
-      };
-      vm.restartLevel = function () {
-        vm.score = 0;
-        vm.lives = 3;
-        beginLevel();
-        vm.screen = 'game';
-      };
+      vm.restartRun = vm.startRun;
       vm.pauseGame = function () { if (vm.screen === 'game') vm.screen = 'pause'; };
       vm.resumeGame = function () { vm.screen = 'game'; };
       vm.quitToMenu = function () { vm.screen = 'menu'; };
       vm.applyMusicVolume = function () { setMusicGain(vm.settings.musicVol); saveProfile(); };
       vm.saveSettings = saveProfile;
-      vm.setKey = function (k, v) { keys[k] = v; };
+      vm.savePilotName = function () {
+        const name = String(vm.pilotName || '').trim().replace(/\s+/g, ' ');
+        vm.nameSaved = false;
+        if (name.length < 2) {
+          vm.nameError = 'Pilot name must be at least 2 characters.';
+          return;
+        }
+        GameDb.saveName(name).then(function (user) {
+          $scope.$applyAsync(function () {
+            vm.currentUser = user;
+            vm.pilotName = user.username;
+            vm.nameError = '';
+            vm.nameSaved = true;
+          });
+        }).catch(function (error) {
+          $scope.$applyAsync(function () {
+            vm.nameError = error.message || 'Could not save pilot name.';
+          });
+        });
+      };
+
+      vm.openLeaderboard = function () {
+        vm.screen = 'leaderboard';
+        vm.leaderboardBusy = true;
+        vm.leaderboardError = '';
+        GameDb.getLeaderboard().then(function (rows) {
+          $scope.$applyAsync(function () {
+            vm.leaderboard = dedupeLeaderboard(rows);
+            vm.leaderboardBusy = false;
+          });
+        }).catch(function (error) {
+          $scope.$applyAsync(function () {
+            vm.leaderboardBusy = false;
+            vm.leaderboardError = error.message || 'Could not load leaderboard.';
+          });
+        });
+      };
+
+      function dedupeLeaderboard(rows) {
+        const best = {};
+        (rows || []).forEach(function (row) {
+          const key = row.userId || row.username;
+          if (!best[key] || row.bestScore > best[key].bestScore) best[key] = row;
+        });
+        return Object.keys(best).map(function (k) { return best[k]; })
+          .sort(function (a, b) { return b.bestScore - a.bestScore; });
+      }
 
       function applyUserProgress(user) {
-        if (!user || !user.progress) return;
+        if (!user || !user.progress) {
+          vm.money = 320;
+          vm.bestScore = 0;
+          vm.purchasedPlayers = [true, false, false, false, false, false, false, false];
+          vm.pilotName = 'Guest Pilot';
+          return;
+        }
+        vm.pilotName = user.username || 'Guest Pilot';
         const progress = user.progress;
-        vm.unlockedLevel = Math.max(1, Math.min(50, progress.unlockedLevel || 1));
+        vm.bestScore = Math.max(0, progress.bestScore || 0);
         vm.selectedPlayer = Math.max(0, Math.min(vm.players.length - 1, progress.selectedPlayer || 0));
         vm.selectedMap = Math.max(0, Math.min(vm.maps.length - 1, progress.selectedMap || 0));
         vm.settings = angular.extend(angular.copy(defaultSettings), progress.settings || {});
+        vm.money = Math.max(0, progress.money || 0);
+        vm.purchasedPlayers = progress.purchasedPlayers || [true, false, false, false, false, false, false, false];
+        if (vm.purchasedPlayers.length !== vm.players.length) {
+          vm.purchasedPlayers = vm.players.map(function (p, idx) { return idx === 0 || !!vm.purchasedPlayers[idx]; });
+        }
       }
 
       function saveProfile() {
         if (!vm.currentUser) return;
-        const user = GameDb.saveProgress(vm.currentUser.id, {
-          unlockedLevel: vm.unlockedLevel,
+        const progress = {
+          bestScore: vm.bestScore,
           selectedPlayer: vm.selectedPlayer,
           selectedMap: vm.selectedMap,
-          settings: angular.copy(vm.settings)
-        });
-        if (user) vm.currentUser = user;
+          settings: angular.copy(vm.settings),
+          money: vm.money,
+          purchasedPlayers: vm.purchasedPlayers
+        };
+        GameDb.saveProgress(vm.currentUser.id, progress).then(function (user) {
+          if (user) vm.currentUser = user;
+        }).catch(function () {});
       }
 
       function difficultyMult() {
         return { easy: 0.72, normal: 1, hard: 1.4 }[vm.settings.difficulty] || 1;
       }
 
-      function levelConfig(n) {
+      function waveConfig(n) {
         const boss = (n % 10 === 0);
         const mult = difficultyMult();
         return {
           boss: boss,
-          enemyCount: boss ? 1 : Math.min(6 + Math.floor(n * 1.4), 42),
-          enemyHp: Math.max(1, Math.ceil((boss ? (14 + n * 1.6) : (1 + Math.floor(n / 6))) * mult)),
-          enemySpeed: (boss ? 1.1 : (1.3 + n * 0.028)) * mult,
-          spawnInterval: Math.max(1300 - n * 14, 320),
-          enemyFireChance: Math.min(0.0015 + n * 0.00035, 0.02) * mult,
-          bulletSpeed: (boss ? 3.2 : 2.6 + n * 0.02) * (0.85 + mult * 0.15)
+          enemyCount: boss ? 1 : Math.min(10 + Math.floor(n * 2.0), 90),
+          enemyHp: Math.max(1, Math.ceil((boss ? (6 + n * 1.1) : (1 + Math.floor(n / 5))) * mult)),
+          enemySpeed: (boss ? 0.6 : (1.2 + n * 0.03)) * mult,
+          spawnInterval: Math.max(1100 - n * 12, 180),
+          enemyFireChance: Math.min(0.0012 + n * 0.00035, 0.025) * mult,
+          bulletSpeed: (boss ? 2.4 : 2.4 + n * 0.02) * (0.85 + mult * 0.15)
         };
       }
 
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      const inputState = { left: false, right: false, up: false, down: false };
+      function setInputDirection(dir, active) {
+        if (inputState.hasOwnProperty(dir)) inputState[dir] = active;
+      }
+      function bindControlEvents() {
+        document.addEventListener('keydown', function (e) {
+          if (vm.screen !== 'game') return;
+          const key = e.key.toLowerCase();
+          if (key === 'arrowleft' || key === 'a') { setInputDirection('left', true); e.preventDefault(); }
+          if (key === 'arrowright' || key === 'd') { setInputDirection('right', true); e.preventDefault(); }
+          if (key === 'arrowup' || key === 'w') { setInputDirection('up', true); e.preventDefault(); }
+          if (key === 'arrowdown' || key === 's') { setInputDirection('down', true); e.preventDefault(); }
+        });
+        document.addEventListener('keyup', function (e) {
+          const key = e.key.toLowerCase();
+          if (key === 'arrowleft' || key === 'a') setInputDirection('left', false);
+          if (key === 'arrowright' || key === 'd') setInputDirection('right', false);
+          if (key === 'arrowup' || key === 'w') setInputDirection('up', false);
+          if (key === 'arrowdown' || key === 's') setInputDirection('down', false);
+        });
+        document.addEventListener('pointerdown', function (e) {
+          const dir = e.target.dataset && e.target.dataset.dir;
+          if (dir) { setInputDirection(dir, true); e.preventDefault(); }
+        });
+        document.addEventListener('pointerup', function (e) {
+          const dir = e.target.dataset && e.target.dataset.dir;
+          if (dir) { setInputDirection(dir, false); e.preventDefault(); }
+        });
+        document.addEventListener('pointercancel', function (e) {
+          const dir = e.target.dataset && e.target.dataset.dir;
+          if (dir) setInputDirection(dir, false);
+        });
+      }
+      bindControlEvents();
 
       const imgCache = {};
       function getImg(src) {
@@ -229,26 +289,32 @@
       window.addEventListener('resize', resize);
       resize();
 
-      const keys = { left: false, right: false, fire: false };
-      window.addEventListener('keydown', function (e) {
-        handleKey(e.key, true);
-        if (e.key === 'Escape') { $scope.$applyAsync(function () { vm.pauseGame(); }); }
+      let pointerGoalX = null, pointerGoalY = null;
+      canvas.style.touchAction = 'none';
+      canvas.addEventListener('pointerdown', function (e) {
+        setPointerGoal(e);
       });
-      window.addEventListener('keyup', function (e) { handleKey(e.key, false); });
-      function handleKey(key, val) {
-        const scheme = vm.settings.scheme;
-        const k = key.length === 1 ? key.toLowerCase() : key;
-        if (k === 'ArrowLeft' || (scheme === 'wasd' && k === 'a')) keys.left = val;
-        if (k === 'ArrowRight' || (scheme === 'wasd' && k === 'd')) keys.right = val;
-        if (k === ' ' || k === 'Spacebar') keys.fire = val;
+      canvas.addEventListener('pointermove', function (e) {
+        setPointerGoal(e);
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (e.target.closest && e.target.closest('.touch-controls')) return;
+        setPointerGoal(e);
+      });
+      function setPointerGoal(e) {
+        if (vm.screen !== 'game') return;
+        if (e.target.closest && e.target.closest('.touch-controls')) return;
+        const rect = canvas.getBoundingClientRect();
+        pointerGoalX = Math.max(30, Math.min(W - 30, e.clientX - rect.left));
+        pointerGoalY = Math.max(30, Math.min(H - 30, e.clientY - rect.top));
       }
 
       let player, bullets, enemyBullets, enemies, spawnTimer, invuln, muzzleFlash;
       let ambientParticles = [];
       let shakeT = 0, shakeMag = 0;
 
-      function beginLevel() {
-        vm.levelCfg = levelConfig(vm.level);
+      function beginWave() {
+        vm.levelCfg = waveConfig(vm.wave);
         vm.bossActive = vm.levelCfg.boss;
         vm.bossHpPct = 100;
         vm.spawned = 0;
@@ -256,7 +322,17 @@
         bullets = []; enemyBullets = []; enemies = [];
         spawnTimer = 0; invuln = 90; muzzleFlash = 0;
         const pilot = vm.players[vm.selectedPlayer];
-        player = { x: W / 2, y: H - 90, w: 44, h: 44, speed: pilot.speed, fireRate: pilot.fireRate, dmg: pilot.dmg, lastShot: 0 };
+        player = {
+          x: W / 2,
+          y: H - 90,
+          w: 44,
+          h: 44,
+          speed: pilot.speed,
+          fireRate: pilot.fireRate,
+          dmg: pilot.dmg,
+          shield: pilot.shield || 0,
+          lastShot: 0
+        };
         seedAmbient(vm.maps[vm.selectedMap], 46);
       }
 
@@ -312,10 +388,24 @@
         if (muzzleFlash > 0) muzzleFlash -= dt;
         if (shakeT > 0) shakeT -= dt;
 
-        if (keys.left) player.x -= player.speed * dt;
-        if (keys.right) player.x += player.speed * dt;
+        const keyboardActive = inputState.left || inputState.right || inputState.up || inputState.down;
+        if (keyboardActive) {
+          const moveSpeed = player.speed * dt * 0.7;
+          if (inputState.left) player.x -= moveSpeed;
+          if (inputState.right) player.x += moveSpeed;
+          if (inputState.up) player.y -= moveSpeed;
+          if (inputState.down) player.y += moveSpeed;
+        } else {
+          if (pointerGoalX !== null) {
+            player.x = pointerGoalX;
+          }
+          if (pointerGoalY !== null) {
+            player.y = pointerGoalY;
+          }
+        }
         player.x = Math.max(30, Math.min(W - 30, player.x));
-        if (keys.fire) fireBullet();
+        player.y = Math.max(30, Math.min(H - 30, player.y));
+        fireBullet();
 
         if (!cfg.boss || (cfg.boss && vm.spawned < cfg.enemyCount)) {
           spawnTimer -= dt * 16.6667;
@@ -338,7 +428,7 @@
         for (let i = enemies.length - 1; i >= 0; i--) {
           const en = enemies[i];
           en.phase += 0.05 * dt;
-          en.y += en.speed * dt * (en.boss ? 0.5 : 1);
+          en.y += en.speed * dt * (en.boss ? 0.25 : 1);
           if (en.boss) {
             en.y = Math.min(en.y, 110);
             en.x = en.baseX + Math.sin(en.phase) * (W * 0.28);
@@ -366,7 +456,7 @@
                 beep(en.boss ? 140 : 220, en.boss ? 0.4 : 0.12, 'sawtooth', vm.settings.sfxVol * 0.6);
                 triggerShake(en.boss ? 10 : 3);
                 enemies.splice(i, 1);
-                addScore(en.boss ? 500 : (10 + vm.level));
+                addScore(en.boss ? 500 : (10 + vm.wave));
               }
               break;
             }
@@ -382,30 +472,47 @@
 
         const doneSpawning = vm.spawned >= cfg.enemyCount;
         if (doneSpawning && enemies.length === 0 && vm.lives > 0) {
-          onLevelClear();
+          onWaveClear();
         }
       }
 
       function hitPlayer() {
+        if (player.shield > 0) {
+          player.shield -= 1;
+          invuln = 140;
+          triggerShake(6);
+          beep(240, 0.18, 'triangle', vm.settings.sfxVol * 0.6);
+          $scope.$applyAsync();
+          return;
+        }
         vm.lives--;
         invuln = 100;
         triggerShake(8);
         beep(120, 0.25, 'sawtooth', vm.settings.sfxVol * 0.7);
         $scope.$applyAsync();
         if (vm.lives <= 0) {
-          $timeout(function () { vm.screen = 'gameOver'; }, 250);
+          $timeout(function () { endRun(); }, 250);
         }
       }
 
-      function addScore(v) { vm.score += v; $scope.$applyAsync(); }
+      function addScore(v) { vm.score += v; vm.money += Math.max(1, Math.floor(v * 0.1)); $scope.$applyAsync(); }
 
-      function onLevelClear() {
-        if (vm.level >= vm.unlockedLevel && vm.level < 50) vm.unlockedLevel = vm.level + 1;
-        if (vm.level === 50) vm.unlockedLevel = 50;
+      function endRun() {
+        vm.newBest = vm.score > vm.bestScore;
+        if (vm.newBest) vm.bestScore = vm.score;
         saveProfile();
-        $timeout(function () {
-          vm.screen = (vm.level >= 50) ? 'victory' : 'levelComplete';
-        }, 200);
+        vm.screen = 'gameOver';
+      }
+
+      function onWaveClear() {
+        const clearedBoss = vm.levelCfg.boss;
+        vm.money += 28;
+        vm.wave++;
+        vm.waveBanner = 'WAVE ' + vm.wave + ' INCOMING' + (clearedBoss ? ' · BOSS DOWN' : '');
+        vm.showWaveBanner = true;
+        $timeout(function () { vm.showWaveBanner = false; }, 1400);
+        beginWave();
+        $scope.$applyAsync();
       }
 
       function dist(x1, y1, x2, y2) { return Math.hypot(x1 - x2, y1 - y2); }
