@@ -6,10 +6,10 @@
 <title>Bondal.VOID STRIKER — Anime Bullet Squad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="/images/players/nova.png">
+<link rel="icon" href="src/assets/images/players/nova.png">
 <link rel="stylesheet" href="src/css/style.css">
 </head>
-<body ng-controller="MainCtrl as vm">
+<body ng-controller="MainCtrl as vm" ng-cloak>
 
   <!-- Background + game render surface -->
   <canvas id="gameCanvas"></canvas>
@@ -17,104 +17,43 @@
   <!-- Floating HUD, only visible during actual play -->
   <div class="hud" ng-show="vm.screen==='game'">
     <div class="hud-left">
-      <div class="hud-chip"><span class="hud-label">LV</span><span class="hud-value">{{vm.level}}</span></div>
+      <div class="hud-chip"><span class="hud-label">WAVE</span><span class="hud-value">{{vm.wave}}</span></div>
       <div class="hud-chip"><span class="hud-label">SCORE</span><span class="hud-value">{{vm.score}}</span></div>
+      <div class="hud-chip"><span class="hud-label">BEST</span><span class="hud-value">{{vm.topScore()}}</span></div>
+      <div class="hud-chip"><span class="hud-label">CREDITS</span><span class="hud-value">{{vm.money}}</span></div>
     </div>
     <div class="hud-lives">
-      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="/images/ui/heart.png" alt="life">
+      <img class="heart" ng-repeat="h in vm.livesSlots" ng-class="{dim: $index >= vm.lives}" src="src/assets/images/ui/heart.png" alt="life">
     </div>
-    <button class="pause-btn" ng-click="vm.pauseGame()">II</button>
+    <button class="pause-btn" ng-click="vm.pauseGame()">⏸</button>
     <div class="boss-bar-wrap" ng-if="vm.bossActive">
       <div class="boss-label">BOSS</div>
       <div class="boss-bar-bg"><div class="boss-bar-fill" ng-style="{width: vm.bossHpPct + '%'}"></div></div>
     </div>
-    <div class="wave-note" ng-if="!vm.bossActive">ENEMIES {{vm.spawned}}/{{vm.levelCfg.enemyCount}} · REMAINING {{vm.enemiesAlive}}</div>
+    <div class="wave-note" ng-if="!vm.bossActive">
+      <span>ENEMIES</span>
+      <strong ng-bind="vm.spawned"></strong><span>/</span><strong ng-bind="vm.levelCfg.enemyCount || 0"></strong>
+      <span>REMAINING</span>
+      <strong ng-bind="vm.enemiesAlive"></strong>
+    </div>
+    <div class="wave-banner" ng-if="vm.showWaveBanner">{{vm.waveBanner}}</div>
+  </div>
+  <div class="touch-controls" ng-show="vm.screen==='game'">
+    <div class="touch-pad">
+      <button class="touch-btn" data-dir="up">▲</button>
+      <button class="touch-btn" data-dir="left">◀</button>
+      <button class="touch-btn" data-dir="down">▼</button>
+      <button class="touch-btn" data-dir="right">▶</button>
+    </div>
+    <div class="touch-status">TOUCH TO MOVE</div>
   </div>
 
-  <!-- Touch controls (mobile) -->
-  <div class="touch-controls" ng-show="vm.screen==='game' && vm.isTouch">
-    <div class="touch-move">
-      <button class="touch-btn" ng-mousedown="vm.setKey('left',true)" ng-mouseup="vm.setKey('left',false)"
-              ontouchstart="event.preventDefault();this.dispatchEvent(new Event('mousedown'))" ontouchend="this.dispatchEvent(new Event('mouseup'))">◀</button>
-      <button class="touch-btn" ng-mousedown="vm.setKey('right',true)" ng-mouseup="vm.setKey('right',false)"
-              ontouchstart="event.preventDefault();this.dispatchEvent(new Event('mousedown'))" ontouchend="this.dispatchEvent(new Event('mouseup'))">▶</button>
-    </div>
-    <button class="touch-btn fire" ng-mousedown="vm.setKey('fire',true)" ng-mouseup="vm.setKey('fire',false)"
-            ontouchstart="event.preventDefault();this.dispatchEvent(new Event('mousedown'))" ontouchend="this.dispatchEvent(new Event('mouseup'))">FIRE</button>
-  </div>
 
   <!-- All menu / overlay screens -->
   <div class="ui-layer" ng-include="'tpl-' + vm.screen"></div>
 
   <!-- ============ TEMPLATES ============ -->
 
-  <script type="text/ng-template" id="tpl-signIn">
-    <div class="auth-scene">
-      <div class="auth-orb orb-a"></div>
-      <div class="auth-orb orb-b"></div>
-      <div class="panel auth-panel">
-        <div class="auth-badge">PILOT ACCESS</div>
-        <div class="auth-hero">
-          <img class="hero-art" ng-src="{{vm.players[vm.selectedPlayer].img}}" alt="">
-          <div class="auth-ring"></div>
-        </div>
-        <h1 class="logo">VOID <span>STRIKER</span></h1>
-        <p class="tagline">Sign in to load your pilot database.</p>
-        <form class="auth-form" ng-submit="vm.submitAuth()">
-          <div class="field-group">
-            <label class="field-label" for="signin-email">EMAIL</label>
-            <input id="signin-email" class="text-field" type="email" ng-model="vm.auth.email" autocomplete="email" placeholder="pilot@void.com" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="signin-password">PASSWORD</label>
-            <input id="signin-password" class="text-field" type="password" ng-model="vm.auth.password" autocomplete="current-password" placeholder="••••••••" required>
-          </div>
-          <div class="auth-error" ng-if="vm.authError">{{vm.authError}}</div>
-          <button class="btn btn-primary auth-submit" type="submit" ng-disabled="vm.authBusy">{{vm.authBusy ? 'WORKING...' : 'SIGN IN'}}</button>
-        </form>
-        <div class="auth-footer">
-          <span class="auth-footer-text">New to the squad?</span>
-          <button class="btn auth-switch" ng-click="vm.showAuth('signUp')">CREATE ACCOUNT</button>
-        </div>
-      </div>
-    </div>
-  </script>
-
-  <script type="text/ng-template" id="tpl-signUp">
-    <div class="auth-scene">
-      <div class="auth-orb orb-a"></div>
-      <div class="auth-orb orb-b"></div>
-      <div class="panel auth-panel">
-        <div class="auth-badge">NEW PILOT</div>
-        <div class="auth-hero">
-          <img class="hero-art" ng-src="{{vm.players[vm.selectedPlayer].img}}" alt="">
-          <div class="auth-ring"></div>
-        </div>
-        <h1 class="logo">VOID <span>STRIKER</span></h1>
-        <p class="tagline">Create a pilot profile and save progress.</p>
-        <form class="auth-form" ng-submit="vm.submitAuth()">
-          <div class="field-group">
-            <label class="field-label" for="signup-name">PILOT NAME</label>
-            <input id="signup-name" class="text-field" type="text" ng-model="vm.auth.username" autocomplete="username" minlength="3" placeholder="Nova Rider" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="signup-email">EMAIL</label>
-            <input id="signup-email" class="text-field" type="email" ng-model="vm.auth.email" autocomplete="email" placeholder="pilot@void.com" required>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="signup-password">PASSWORD</label>
-            <input id="signup-password" class="text-field" type="password" ng-model="vm.auth.password" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
-          </div>
-          <div class="auth-error" ng-if="vm.authError">{{vm.authError}}</div>
-          <button class="btn btn-primary auth-submit" type="submit" ng-disabled="vm.authBusy">{{vm.authBusy ? 'WORKING...' : 'SIGN UP'}}</button>
-        </form>
-        <div class="auth-footer">
-          <span class="auth-footer-text">Already flying with us?</span>
-          <button class="btn auth-switch" ng-click="vm.showAuth('signIn')">BACK TO SIGN IN</button>
-        </div>
-      </div>
-    </div>
-  </script>
 
   <script type="text/ng-template" id="tpl-menu">
     <div class="panel menu-panel">
@@ -123,15 +62,15 @@
       <p class="tagline">50 sorties. one sky. zero mercy.</p>
       <div class="account-strip">
         <span>{{vm.currentUser.username}}</span>
-        <button type="button" ng-click="vm.signOut()">SIGN OUT</button>
       </div>
       <nav class="menu-list">
-        <button class="btn btn-primary" ng-click="vm.goTo('levels')">▶ PLAY</button>
+        <button class="btn btn-primary" ng-click="vm.startRun()">▶ PLAY</button>
         <button class="btn btn-icon" ng-click="vm.goTo('player')"><img ng-src="{{vm.players[vm.selectedPlayer].img}}" class="btn-thumb"> PILOT — {{vm.players[vm.selectedPlayer].name}}</button>
         <button class="btn btn-icon" ng-click="vm.goTo('map')"><img ng-src="{{vm.maps[vm.selectedMap].img}}" class="btn-thumb map-thumb"> SECTOR — {{vm.maps[vm.selectedMap].name}}</button>
+        <button class="btn" ng-click="vm.openLeaderboard()">🏆 LEADERBOARD</button>
         <button class="btn" ng-click="vm.goTo('settings')">SETTINGS</button>
       </nav>
-      <div class="menu-footer">Best clear: LV {{vm.unlockedLevel > 1 ? vm.unlockedLevel - 1 : 0}} / 50</div>
+      <div class="menu-footer">Best score: {{vm.bestScore}}</div>
     </div>
   </script>
 
@@ -139,13 +78,17 @@
     <div class="panel">
       <h2 class="panel-title">SELECT PILOT</h2>
       <div class="card-grid">
-        <div class="pilot-card" ng-repeat="p in vm.players" ng-class="{active: $index === vm.selectedPlayer}" ng-click="vm.selectPlayer($index)">
+        <div class="pilot-card" ng-repeat="p in vm.players" ng-class="{active: $index === vm.selectedPlayer, locked: !vm.purchasedPlayers[$index]}" ng-click="vm.buyPlayer($index)">
           <div class="art-frame"><img class="card-art" ng-src="{{p.img}}" alt="{{p.name}}"></div>
           <div class="card-name">{{p.name}}</div>
           <div class="card-desc">{{p.desc}}</div>
           <div class="stat-row"><span>SPD</span><div class="stat-bar"><div class="stat-fill" ng-style="{width: p.speedStat+'%'}"></div></div></div>
           <div class="stat-row"><span>ROF</span><div class="stat-bar"><div class="stat-fill" ng-style="{width: p.fireStat+'%'}"></div></div></div>
           <div class="stat-row"><span>DMG</span><div class="stat-bar"><div class="stat-fill" ng-style="{width: p.dmgStat+'%'}"></div></div></div>
+          <div class="card-cta">
+            <span ng-if="vm.purchasedPlayers[$index]">{{$index === vm.selectedPlayer ? 'SELECTED' : 'SELECT'}}</span>
+            <span ng-if="!vm.purchasedPlayers[$index]">{{vm.canAfford($index) ? ('BUY ' + p.cost) : ('LOCKED ' + p.cost)}}</span>
+          </div>
         </div>
       </div>
       <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
@@ -166,20 +109,17 @@
     </div>
   </script>
 
-  <script type="text/ng-template" id="tpl-levels">
+  <script type="text/ng-template" id="tpl-leaderboard">
     <div class="panel wide">
-      <h2 class="panel-title">SORTIE SELECT</h2>
-      <div class="tier" ng-repeat="tier in vm.tiers">
-        <div class="tier-label" ng-style="{color: tier.color}">{{tier.name}} · LV {{tier.from}}–{{tier.to}}</div>
-        <div class="level-grid">
-          <button class="level-btn" ng-repeat="n in tier.nums"
-                  ng-class="{locked: n > vm.unlockedLevel, boss: n % 10 === 0, active: n === vm.unlockedLevel}"
-                  ng-style="{'--tier-color': tier.color}"
-                  ng-disabled="n > vm.unlockedLevel"
-                  ng-click="vm.startLevel(n)">
-            <span ng-if="n % 10 !== 0">{{n}}</span>
-            <span ng-if="n % 10 === 0">☠{{n}}</span>
-          </button>
+      <h2 class="panel-title">LEADERBOARD</h2>
+      <div ng-if="vm.leaderboardBusy" class="result-line dim">Loading pilot records…</div>
+      <div ng-if="vm.leaderboardError" class="auth-error">{{vm.leaderboardError}}</div>
+      <div class="leaderboard-list" ng-if="!vm.leaderboardBusy && !vm.leaderboardError">
+        <div class="leaderboard-empty result-line dim" ng-if="vm.leaderboard.length === 0">No pilot accounts found yet.</div>
+        <div class="leaderboard-row" ng-repeat="row in vm.leaderboard" ng-class="{me: vm.currentUser && row.username === vm.currentUser.username, top: $index === 0}">
+          <span class="lb-rank">{{$index + 1}}</span>
+          <span class="lb-name">{{row.username}}</span>
+          <span class="lb-score">{{row.bestScore}}</span>
         </div>
       </div>
       <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
@@ -201,25 +141,21 @@
           <span>{{(vm.settings.musicVol*100) | number:0}}%</span>
         </div>
         <div class="setting-row">
-          <label>DIFFICULTY</label>
-          <div class="segmented">
-            <button ng-repeat="d in ['easy','normal','hard']" ng-class="{active: vm.settings.difficulty===d}" ng-click="vm.settings.difficulty=d; vm.saveSettings()">{{d}}</button>
-          </div>
-        </div>
-        <div class="setting-row">
-          <label>CONTROLS</label>
-          <div class="segmented">
-            <button ng-class="{active: vm.settings.scheme==='arrows'}" ng-click="vm.settings.scheme='arrows'; vm.saveSettings()">ARROWS</button>
-            <button ng-class="{active: vm.settings.scheme==='wasd'}" ng-click="vm.settings.scheme='wasd'; vm.saveSettings()">WASD</button>
-          </div>
-        </div>
-        <div class="setting-row">
           <label>SCREEN SHAKE</label>
           <div class="segmented">
             <button ng-class="{active: vm.settings.screenShake}" ng-click="vm.settings.screenShake=true; vm.saveSettings()">ON</button>
             <button ng-class="{active: !vm.settings.screenShake}" ng-click="vm.settings.screenShake=false; vm.saveSettings()">OFF</button>
           </div>
         </div>
+        <div class="setting-row account-setting">
+          <label for="pilot-name">PILOT NAME</label>
+          <form class="name-form" ng-submit="vm.savePilotName()">
+            <input id="pilot-name" class="text-field" type="text" ng-model="vm.pilotName" maxlength="24" autocomplete="off">
+            <button class="btn name-save" type="submit">SAVE</button>
+          </form>
+        </div>
+        <div class="setting-message" ng-if="vm.nameError">{{vm.nameError}}</div>
+        <div class="setting-message saved" ng-if="vm.nameSaved">Saved</div>
       </div>
       <button class="btn btn-back" ng-click="vm.goTo('menu')">◀ BACK</button>
     </div>
@@ -230,22 +166,9 @@
       <h2 class="panel-title">PAUSED</h2>
       <nav class="menu-list">
         <button class="btn btn-primary" ng-click="vm.resumeGame()">▶ RESUME</button>
-        <button class="btn" ng-click="vm.restartLevel()">↻ RESTART SORTIE</button>
+        <button class="btn" ng-click="vm.restartRun()">↻ RESTART RUN</button>
         <button class="btn" ng-click="vm.goTo('settings')">SETTINGS</button>
         <button class="btn btn-danger" ng-click="vm.quitToMenu()">■ QUIT TO MENU</button>
-      </nav>
-    </div>
-  </script>
-
-  <script type="text/ng-template" id="tpl-levelComplete">
-    <div class="panel narrow flash-in">
-      <h2 class="panel-title win">SORTIE CLEAR</h2>
-      <div class="result-line">LEVEL {{vm.level}} <span ng-if="vm.level % 10 === 0" class="boss-tag">BOSS DOWN</span></div>
-      <div class="result-line dim">Score {{vm.score}}</div>
-      <nav class="menu-list">
-        <button class="btn btn-primary" ng-if="vm.level < 50" ng-click="vm.nextLevel()">▶ NEXT SORTIE — LV {{vm.level+1}}</button>
-        <button class="btn" ng-click="vm.goTo('levels')">SORTIE SELECT</button>
-        <button class="btn" ng-click="vm.quitToMenu()">MAIN MENU</button>
       </nav>
     </div>
   </script>
@@ -253,22 +176,14 @@
   <script type="text/ng-template" id="tpl-gameOver">
     <div class="panel narrow flash-in">
       <h2 class="panel-title lose">SHOT DOWN</h2>
-      <div class="result-line dim">Reached LEVEL {{vm.level}} · Score {{vm.score}}</div>
+      <div class="result-line">Reached WAVE {{vm.wave}}</div>
+      <div class="result-line dim">Score {{vm.score}}</div>
+      <div class="result-line" ng-if="vm.newBest">🏆 NEW BEST SCORE!</div>
+      <div class="result-line dim" ng-if="!vm.newBest">Best score {{vm.bestScore}}</div>
       <nav class="menu-list">
-        <button class="btn btn-primary" ng-click="vm.restartLevel()">↻ RETRY SORTIE</button>
-        <button class="btn" ng-click="vm.goTo('levels')">SORTIE SELECT</button>
+        <button class="btn btn-primary" ng-click="vm.restartRun()">↻ FLY AGAIN</button>
+        <button class="btn" ng-click="vm.openLeaderboard()">🏆 LEADERBOARD</button>
         <button class="btn" ng-click="vm.quitToMenu()">MAIN MENU</button>
-      </nav>
-    </div>
-  </script>
-
-  <script type="text/ng-template" id="tpl-victory">
-    <div class="panel narrow flash-in">
-      <h2 class="panel-title win">CAMPAIGN CLEAR</h2>
-      <p class="tagline">50 sorties down. the void sky is quiet again.</p>
-      <div class="result-line dim">Final Score {{vm.score}}</div>
-      <nav class="menu-list">
-        <button class="btn btn-primary" ng-click="vm.quitToMenu()">MAIN MENU</button>
       </nav>
     </div>
   </script>
